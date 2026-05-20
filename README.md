@@ -65,4 +65,5 @@ mvnw.cmd clean verify
 ```
 
 - O build falha automaticamente se a cobertura ficar abaixo de 80%.
-- Relatorio JaCoCo: `target/site/jacoco/index.html`
+- Relatorio JaCoCo oficial gerado no build Maven: `target/site/jacoco/index.html`
+- Use esse relatorio como referencia apos `clean verify`.

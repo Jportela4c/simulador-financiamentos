@@ -9,6 +9,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +20,9 @@ import java.util.List;
 
 @Entity
 @Table(name = "simulacao")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Simulacao {
 
     @Id
@@ -44,22 +50,6 @@ public class Simulacao {
     @OneToMany(mappedBy = "simulacao", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<MemoriaCalculo> memoriaCalculo = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public BigDecimal getValorInicial() { return valorInicial; }
-    public void setValorInicial(BigDecimal valorInicial) { this.valorInicial = valorInicial; }
-    public BigDecimal getTaxaJurosMensal() { return taxaJurosMensal; }
-    public void setTaxaJurosMensal(BigDecimal taxaJurosMensal) { this.taxaJurosMensal = taxaJurosMensal; }
-    public Integer getPrazoMeses() { return prazoMeses; }
-    public void setPrazoMeses(Integer prazoMeses) { this.prazoMeses = prazoMeses; }
-    public BigDecimal getValorTotalFinal() { return valorTotalFinal; }
-    public void setValorTotalFinal(BigDecimal valorTotalFinal) { this.valorTotalFinal = valorTotalFinal; }
-    public BigDecimal getValorTotalJuros() { return valorTotalJuros; }
-    public void setValorTotalJuros(BigDecimal valorTotalJuros) { this.valorTotalJuros = valorTotalJuros; }
-    public LocalDateTime getCriadoEm() { return criadoEm; }
-    public void setCriadoEm(LocalDateTime criadoEm) { this.criadoEm = criadoEm; }
-    public List<MemoriaCalculo> getMemoriaCalculo() { return memoriaCalculo; }
-    public void setMemoriaCalculo(List<MemoriaCalculo> memoriaCalculo) { this.memoriaCalculo = memoriaCalculo; }
 
     public void adicionarMemoria(MemoriaCalculo memoria) {
         memoria.setSimulacao(this);

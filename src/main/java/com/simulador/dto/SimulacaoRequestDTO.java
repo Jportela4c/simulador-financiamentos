@@ -3,11 +3,17 @@ package com.simulador.dto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.math.BigDecimal;
 
 @Schema(name = "SimulacaoRequest", description = "Payload para criar uma simulacao de financiamento")
+@Getter
+@Setter
+@NoArgsConstructor
 public class SimulacaoRequestDTO {
 
     @Schema(example = "1000.00")
@@ -25,11 +31,5 @@ public class SimulacaoRequestDTO {
     @Min(value = 1, message = "prazoMeses deve ser no minimo 1")
     private Integer prazoMeses;
 
-    public BigDecimal getValorInicial() { return valorInicial; }
-    public void setValorInicial(BigDecimal valorInicial) { this.valorInicial = valorInicial; }
-    public BigDecimal getTaxaJurosMensal() { return taxaJurosMensal; }
-    public void setTaxaJurosMensal(BigDecimal taxaJurosMensal) { this.taxaJurosMensal = taxaJurosMensal; }
-    public Integer getPrazoMeses() { return prazoMeses; }
-    public void setPrazoMeses(Integer prazoMeses) { this.prazoMeses = prazoMeses; }
 }
 

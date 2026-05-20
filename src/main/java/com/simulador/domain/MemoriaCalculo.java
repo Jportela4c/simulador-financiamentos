@@ -9,11 +9,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "memoria_calculo")
+@Getter
+@Setter
+@NoArgsConstructor
 public class MemoriaCalculo {
 
     @Id
@@ -36,17 +42,5 @@ public class MemoriaCalculo {
     @JoinColumn(name = "simulacao_id", nullable = false)
     private Simulacao simulacao;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Integer getMes() { return mes; }
-    public void setMes(Integer mes) { this.mes = mes; }
-    public BigDecimal getSaldoInicial() { return saldoInicial; }
-    public void setSaldoInicial(BigDecimal saldoInicial) { this.saldoInicial = saldoInicial; }
-    public BigDecimal getValorJuros() { return valorJuros; }
-    public void setValorJuros(BigDecimal valorJuros) { this.valorJuros = valorJuros; }
-    public BigDecimal getSaldoFinal() { return saldoFinal; }
-    public void setSaldoFinal(BigDecimal saldoFinal) { this.saldoFinal = saldoFinal; }
-    public Simulacao getSimulacao() { return simulacao; }
-    public void setSimulacao(Simulacao simulacao) { this.simulacao = simulacao; }
 }
 
