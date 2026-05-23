@@ -6,11 +6,12 @@ import com.simulador.dto.SimulacaoRequestDTO;
 import com.simulador.repository.SimulacaoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 
 @ApplicationScoped
 public class SimulacaoService {
@@ -19,20 +20,24 @@ public class SimulacaoService {
     private static final BigDecimal CEM = new BigDecimal("100");
 
     private final SimulacaoRepository simulacaoRepository;
+    private final Clock clock;
 
-    public SimulacaoService(SimulacaoRepository simulacaoRepository) {
+    public SimulacaoService(SimulacaoRepository simulacaoRepository, Clock clock) {
         this.simulacaoRepository = simulacaoRepository;
+        this.clock = clock;
     }
 
     @Transactional
     public Simulacao criarSimulacao(SimulacaoRequestDTO requestDTO) {
+        BigDecimal valorInicialNormalizado = requestDTO.getValorInicial().setScale(SCALE, RoundingMode.HALF_EVEN);
+
         Simulacao simulacao = new Simulacao();
-        simulacao.setValorInicial(requestDTO.getValorInicial());
+        simulacao.setValorInicial(valorInicialNormalizado);
         simulacao.setTaxaJurosMensal(requestDTO.getTaxaJurosMensal());
         simulacao.setPrazoMeses(requestDTO.getPrazoMeses());
-        simulacao.setCriadoEm(LocalDateTime.now());
+        simulacao.setCriadoEm(Instant.now(clock));
 
-        BigDecimal saldoAtual = requestDTO.getValorInicial().setScale(SCALE, RoundingMode.HALF_EVEN);
+        BigDecimal saldoAtual = valorInicialNormalizado;
         BigDecimal taxaMensalDecimal = requestDTO.getTaxaJurosMensal().divide(CEM, 10, RoundingMode.HALF_EVEN);
 
         for (int mes = 1; mes <= requestDTO.getPrazoMeses(); mes++) {
@@ -53,7 +58,7 @@ public class SimulacaoService {
         simulacao.setValorTotalFinal(saldoAtual.setScale(SCALE, RoundingMode.HALF_EVEN));
         simulacao.setValorTotalJuros(
                 simulacao.getValorTotalFinal()
-                        .subtract(requestDTO.getValorInicial())
+                        .subtract(valorInicialNormalizado)
                         .setScale(SCALE, RoundingMode.HALF_EVEN)
         );
 
@@ -61,9 +66,11 @@ public class SimulacaoService {
         return simulacao;
     }
 
-    public Simulacao buscarPorIdOuFalhar(Long id) {
-        return simulacaoRepository.findByIdOptional(id)
-                .orElseThrow(() -> new NotFoundException("Simulacao nao encontrada"));
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public Optional<Simulacao> findById(Long id) {
+        Optional<Simulacao> simulacao = simulacaoRepository.findByIdOptional(id);
+        simulacao.ifPresent(item -> item.getMemoriaCalculo().size());
+        return simulacao;
     }
 }
 

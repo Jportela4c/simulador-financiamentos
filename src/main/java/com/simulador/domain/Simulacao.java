@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +45,7 @@ public class Simulacao {
     private BigDecimal valorTotalJuros;
 
     @Column(nullable = false)
-    private LocalDateTime criadoEm;
+    private Instant criadoEm;
 
     @OneToMany(mappedBy = "simulacao", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<MemoriaCalculo> memoriaCalculo = new ArrayList<>();

@@ -1,10 +1,11 @@
 package com.simulador.resource;
 
+import com.simulador.dto.ErrorResponseDTO;
 import com.simulador.dto.SimulacaoRequestDTO;
 import com.simulador.dto.SimulacaoResponseDTO;
 import com.simulador.mapper.SimulacaoMapper;
 import com.simulador.service.SimulacaoService;
-import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -26,23 +27,25 @@ import java.net.URI;
 
 @Path("/simulacoes")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 @Tag(name = "Simulacoes", description = "Operacoes de simulacao de financiamentos")
+@Singleton
 public class SimulacaoResource {
 
     private final SimulacaoService simulacaoService;
 
-    @Inject
     public SimulacaoResource(SimulacaoService simulacaoService) {
         this.simulacaoService = simulacaoService;
     }
 
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Cria uma simulacao de financiamento")
     @APIResponse(responseCode = "201", description = "Simulacao criada com sucesso",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = SimulacaoResponseDTO.class)))
-    @APIResponse(responseCode = "400", description = "Payload invalido")
+    @APIResponse(responseCode = "400", description = "Payload invalido",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorResponseDTO.class)))
     public Response criar(@Valid SimulacaoRequestDTO requestDTO, @Context UriInfo uriInfo) {
         SimulacaoResponseDTO responseDTO = SimulacaoMapper.toResponse(simulacaoService.criarSimulacao(requestDTO));
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(responseDTO.getId())).build();
@@ -55,9 +58,17 @@ public class SimulacaoResource {
     @APIResponse(responseCode = "200", description = "Simulacao encontrada",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = SimulacaoResponseDTO.class)))
-    @APIResponse(responseCode = "404", description = "Simulacao nao encontrada")
-    public SimulacaoResponseDTO buscarPorId(@PathParam("id") Long id) {
-        return SimulacaoMapper.toResponse(simulacaoService.buscarPorIdOuFalhar(id));
+    @APIResponse(responseCode = "404", description = "Simulacao nao encontrada",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorResponseDTO.class)))
+    public Response buscarPorId(@PathParam("id") Long id) {
+        return simulacaoService.findById(id)
+                .map(SimulacaoMapper::toResponse)
+                .map(Response::ok)
+                .map(Response.ResponseBuilder::build)
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND)
+                        .entity(new ErrorResponseDTO(404, "Simulacao nao encontrada"))
+                        .build());
     }
 }
 

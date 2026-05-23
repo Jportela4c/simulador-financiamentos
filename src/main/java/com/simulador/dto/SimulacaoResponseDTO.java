@@ -6,7 +6,7 @@ import lombok.Setter;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class SimulacaoResponseDTO {
     @Schema(example = "12") private Integer prazoMeses;
     @Schema(example = "1195.62") private BigDecimal valorTotalFinal;
     @Schema(example = "195.62") private BigDecimal valorTotalJuros;
-    @Schema(example = "2026-05-19T12:00:00") private LocalDateTime criadoEm;
+    @Schema(example = "2026-05-19T12:00:00Z") private Instant criadoEm;
     @Schema(description = "Evolucao mensal da simulacao")
     private List<MemoriaCalculoDTO> memoriaCalculo = new ArrayList<>();
 

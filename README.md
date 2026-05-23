@@ -22,6 +22,12 @@ API REST de simulacao de financiamentos com Quarkus, H2 e precisao financeira us
 - `GET /simulacoes/{id}`: busca simulacao por id
 - `GET /health`: healthcheck simples
 
+## Observacoes sobre o desafio
+
+- O enunciado menciona "financiamentos e investimentos", mas os requisitos funcionais detalham apenas a simulacao de financiamentos. Por isso, esta entrega implementa somente o fluxo de financiamento descrito nas secoes `3.1` e `3.2`.
+- O texto fala em "consultas futuras", mas o contrato funcional explicita apenas `GET /simulacoes/{id}`. Nao foi adicionada listagem geral porque ela nao faz parte do escopo pedido.
+- A API aceita `taxaJurosMensal = 0`, pois o enunciado nao a proibe e o calculo continua financeiramente consistente nesse cenario.
+
 Swagger UI:
 
 - `http://localhost:8080/q/swagger-ui`
@@ -47,7 +53,7 @@ Linux/macOS:
 Windows:
 
 ```powershell
-mvnw.cmd quarkus:dev
+.\mvnw.cmd quarkus:dev
 ```
 
 ## Testes e cobertura
@@ -61,7 +67,7 @@ Linux/macOS:
 Windows:
 
 ```powershell
-mvnw.cmd clean verify
+.\mvnw.cmd clean verify
 ```
 
 - O build falha automaticamente se a cobertura ficar abaixo de 80%.

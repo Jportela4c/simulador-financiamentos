@@ -3,24 +3,28 @@ package com.simulador.service;
 import com.simulador.domain.Simulacao;
 import com.simulador.dto.SimulacaoRequestDTO;
 import com.simulador.repository.SimulacaoRepository;
-import jakarta.ws.rs.NotFoundException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SimulacaoServiceTest {
+
+    private static final Clock CLOCK_FIXO = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
 
     @Test
     void shouldCalculateForThreeMonthsWithHalfEven() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("1000.00", "1.5", 3));
 
@@ -31,7 +35,7 @@ class SimulacaoServiceTest {
     @Test
     void shouldCalculateForOneMonth() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("1000.00", "1.5", 1));
 
@@ -42,7 +46,7 @@ class SimulacaoServiceTest {
     @Test
     void shouldCalculateWithZeroRateWithoutGrowth() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("500.00", "0", 6));
 
@@ -51,29 +55,21 @@ class SimulacaoServiceTest {
     }
 
     @Test
-    void shouldUseHalfEvenInsteadOfHalfUp() {
+    void shouldCalculateMonthInterestWithHalfEven() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("1000.00", "1.5", 3));
 
-        BigDecimal taxa = new BigDecimal("0.015");
-        BigDecimal month1Final = new BigDecimal("1000.00")
-                .add(new BigDecimal("1000.00").multiply(taxa).setScale(2, RoundingMode.HALF_UP));
-        BigDecimal halfUpMonth2Interest = month1Final.multiply(taxa).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal month2Final = month1Final.add(halfUpMonth2Interest);
-        BigDecimal halfUpMonth3Interest = month2Final.multiply(taxa).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal hypotheticalHalfUpTotal = month2Final.add(halfUpMonth3Interest);
-
-        assertEquals(new BigDecimal("15.23"), halfUpMonth2Interest);
-        assertEquals(new BigDecimal("1045.67"), result.getValorTotalFinal());
-        assertEquals(new BigDecimal("1045.68"), hypotheticalHalfUpTotal);
+        assertEquals(new BigDecimal("15.00"), result.getMemoriaCalculo().get(0).getValorJuros());
+        assertEquals(new BigDecimal("15.22"), result.getMemoriaCalculo().get(1).getValorJuros());
+        assertEquals(new BigDecimal("1030.22"), result.getMemoriaCalculo().get(1).getSaldoFinal());
     }
 
     @Test
     void shouldCalculateForTwelveMonths() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("1000.00", "1.5", 12));
 
@@ -84,7 +80,7 @@ class SimulacaoServiceTest {
     @Test
     void shouldGenerateMonthSequenceInMemory() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao result = service.criarSimulacao(request("1000.00", "1.5", 3));
 
@@ -97,22 +93,35 @@ class SimulacaoServiceTest {
     @Test
     void shouldFindExistingSimulationById() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
         Simulacao created = service.criarSimulacao(request("1000.00", "1.5", 2));
 
-        Simulacao loaded = service.buscarPorIdOuFalhar(created.getId());
+        Optional<Simulacao> loaded = service.findById(created.getId());
 
-        assertEquals(created.getId(), loaded.getId());
-        assertEquals(new BigDecimal("1030.22"), loaded.getValorTotalFinal());
+        assertTrue(loaded.isPresent());
+        assertEquals(created.getId(), loaded.get().getId());
+        assertEquals(new BigDecimal("1030.22"), loaded.get().getValorTotalFinal());
     }
 
     @Test
-    void shouldThrowWhenSimulationDoesNotExist() {
+    void shouldReturnEmptyWhenSimulationDoesNotExist() {
         FakeRepository repository = new FakeRepository();
-        SimulacaoService service = new SimulacaoService(repository);
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
 
-        assertThrows(NotFoundException.class, () -> service.buscarPorIdOuFalhar(99999L));
+        assertFalse(service.findById(99999L).isPresent());
+    }
+
+    @Test
+    void shouldCalculateTotalInterestUsingNormalizedPrincipal() {
+        FakeRepository repository = new FakeRepository();
+        SimulacaoService service = new SimulacaoService(repository, CLOCK_FIXO);
+
+        Simulacao result = service.criarSimulacao(request("1000.005", "1.5", 1));
+
+        assertEquals(new BigDecimal("1000.00"), result.getValorInicial());
+        assertEquals(new BigDecimal("15.00"), result.getValorTotalJuros());
+        assertEquals(CLOCK_FIXO.instant(), result.getCriadoEm());
     }
 
     private static SimulacaoRequestDTO request(String valorInicial, String taxa, int prazo) {
