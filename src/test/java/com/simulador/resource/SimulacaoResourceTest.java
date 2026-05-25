@@ -62,7 +62,7 @@ class SimulacaoResourceTest {
     @Test
     void shouldReturn400WhenValorInicialIsZero() {
         Map<String, Object> payload = validPayload();
-        payload.put("valorInicial", 0);
+        payload.put("valorInicial", BigDecimal.ZERO);
 
         given()
                 .contentType(ContentType.JSON)
@@ -76,7 +76,7 @@ class SimulacaoResourceTest {
     @Test
     void shouldReturn400WhenValorInicialIsNegative() {
         Map<String, Object> payload = validPayload();
-        payload.put("valorInicial", -10);
+        payload.put("valorInicial", new BigDecimal("-10"));
 
         given()
                 .contentType(ContentType.JSON)
@@ -104,7 +104,7 @@ class SimulacaoResourceTest {
     @Test
     void shouldCreateSimulationWhenTaxaJurosIsZero() {
         Map<String, Object> payload = validPayload();
-        payload.put("taxaJurosMensal", 0);
+        payload.put("taxaJurosMensal", BigDecimal.ZERO);
 
         io.restassured.path.json.JsonPath json = given()
                 .contentType(ContentType.JSON)
@@ -185,7 +185,7 @@ class SimulacaoResourceTest {
     @Test
     void shouldReturn400WhenValorInicialHasMoreThanTwoDecimalPlaces() {
         Map<String, Object> payload = validPayload();
-        payload.put("valorInicial", 1000.005);
+        payload.put("valorInicial", new BigDecimal("1000.005"));
 
         given()
                 .contentType(ContentType.JSON)
@@ -198,8 +198,8 @@ class SimulacaoResourceTest {
 
     private Map<String, Object> validPayload() {
         Map<String, Object> payload = new HashMap<>();
-        payload.put("valorInicial", 1000.00);
-        payload.put("taxaJurosMensal", 1.5);
+        payload.put("valorInicial", new BigDecimal("1000.00"));
+        payload.put("taxaJurosMensal", new BigDecimal("1.5"));
         payload.put("prazoMeses", 12);
         return payload;
     }

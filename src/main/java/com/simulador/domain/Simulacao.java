@@ -29,13 +29,13 @@ public class Simulacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(nullable = false, precision = 19, scale = 2, updatable = false)
     private BigDecimal valorInicial;
 
-    @Column(nullable = false, precision = 10, scale = 4)
+    @Column(nullable = false, precision = 10, scale = 4, updatable = false)
     private BigDecimal taxaJurosMensal;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private Integer prazoMeses;
 
     @Column(nullable = false, precision = 19, scale = 2)
@@ -44,7 +44,7 @@ public class Simulacao {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal valorTotalJuros;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private Instant criadoEm;
 
     @OneToMany(mappedBy = "simulacao", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -56,4 +56,3 @@ public class Simulacao {
         this.memoriaCalculo.add(memoria);
     }
 }
-

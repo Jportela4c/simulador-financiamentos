@@ -13,9 +13,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 
+import org.jboss.logging.Logger;
+
 @ApplicationScoped
 public class SimulacaoService {
 
+    private static final Logger LOG = Logger.getLogger(SimulacaoService.class);
     private static final int SCALE = 2;
     private static final BigDecimal CEM = new BigDecimal("100");
 
@@ -29,6 +32,11 @@ public class SimulacaoService {
 
     @Transactional
     public Simulacao criarSimulacao(SimulacaoRequestDTO requestDTO) {
+        LOG.infof(
+                "Iniciando criacao de simulacao: valorInicial=%s, taxaJurosMensal=%s, prazoMeses=%d",
+                requestDTO.getValorInicial(), requestDTO.getTaxaJurosMensal(), requestDTO.getPrazoMeses()
+        );
+
         BigDecimal valorInicialNormalizado = requestDTO.getValorInicial().setScale(SCALE, RoundingMode.HALF_EVEN);
 
         Simulacao simulacao = new Simulacao();
@@ -63,14 +71,26 @@ public class SimulacaoService {
         );
 
         simulacaoRepository.persistAndFlush(simulacao);
+
+        LOG.infof(
+                "Simulacao criada: id=%d, valorInicial=%s, prazoMeses=%d, valorTotalFinal=%s, valorTotalJuros=%s",
+                simulacao.getId(), simulacao.getValorInicial(), simulacao.getPrazoMeses(),
+                simulacao.getValorTotalFinal(), simulacao.getValorTotalJuros()
+        );
+
         return simulacao;
     }
 
     @Transactional(Transactional.TxType.SUPPORTS)
     public Optional<Simulacao> findById(Long id) {
         Optional<Simulacao> simulacao = simulacaoRepository.findByIdOptional(id);
-        simulacao.ifPresent(item -> item.getMemoriaCalculo().size());
+        simulacao.ifPresentOrElse(
+                item -> {
+                    item.getMemoriaCalculo().size();
+                    LOG.infof("Simulacao encontrada: id=%d", id);
+                },
+                () -> LOG.warnf("Simulacao nao encontrada: id=%d", id)
+        );
         return simulacao;
     }
 }
-

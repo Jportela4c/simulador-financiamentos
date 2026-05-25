@@ -5,8 +5,8 @@ import com.simulador.domain.Simulacao;
 import com.simulador.dto.MemoriaCalculoDTO;
 import com.simulador.dto.SimulacaoResponseDTO;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public final class SimulacaoMapper {
 
@@ -14,29 +14,26 @@ public final class SimulacaoMapper {
     }
 
     public static SimulacaoResponseDTO toResponse(Simulacao simulacao) {
-        SimulacaoResponseDTO dto = new SimulacaoResponseDTO();
-        dto.setId(simulacao.getId());
-        dto.setValorInicial(simulacao.getValorInicial());
-        dto.setTaxaJurosMensal(simulacao.getTaxaJurosMensal());
-        dto.setPrazoMeses(simulacao.getPrazoMeses());
-        dto.setValorTotalFinal(simulacao.getValorTotalFinal());
-        dto.setValorTotalJuros(simulacao.getValorTotalJuros());
-        dto.setCriadoEm(simulacao.getCriadoEm());
-        dto.setMemoriaCalculo(toMemoriaList(simulacao.getMemoriaCalculo()));
-        return dto;
+        return SimulacaoResponseDTO.builder()
+                .id(simulacao.getId())
+                .valorInicial(simulacao.getValorInicial())
+                .taxaJurosMensal(simulacao.getTaxaJurosMensal())
+                .prazoMeses(simulacao.getPrazoMeses())
+                .valorTotalFinal(simulacao.getValorTotalFinal())
+                .valorTotalJuros(simulacao.getValorTotalJuros())
+                .criadoEm(simulacao.getCriadoEm())
+                .memoriaCalculo(toMemoriaList(simulacao.getMemoriaCalculo()))
+                .build();
     }
 
     private static List<MemoriaCalculoDTO> toMemoriaList(List<MemoriaCalculo> memorias) {
-        List<MemoriaCalculoDTO> itens = new ArrayList<>();
-        for (MemoriaCalculo memoria : memorias) {
-            MemoriaCalculoDTO item = new MemoriaCalculoDTO();
-            item.setMes(memoria.getMes());
-            item.setSaldoInicial(memoria.getSaldoInicial());
-            item.setValorJuros(memoria.getValorJuros());
-            item.setSaldoFinal(memoria.getSaldoFinal());
-            itens.add(item);
-        }
-        return itens;
+        return memorias.stream()
+                .map(memoria -> MemoriaCalculoDTO.builder()
+                        .mes(memoria.getMes())
+                        .saldoInicial(memoria.getSaldoInicial())
+                        .valorJuros(memoria.getValorJuros())
+                        .saldoFinal(memoria.getSaldoFinal())
+                        .build())
+                .collect(Collectors.toList());
     }
 }
-
