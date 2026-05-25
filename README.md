@@ -5,7 +5,7 @@ API REST de simulacao de financiamentos com Quarkus, H2 e precisao financeira us
 ## Requisitos
 
 - Java 25
-- Maven Wrapper (`mvnw` ou `mvnw.cmd`)
+- Maven 3.9+
 
 ## Stack
 
@@ -44,30 +44,16 @@ Swagger UI:
 
 ## Como executar
 
-Linux/macOS:
-
 ```bash
-./mvnw quarkus:dev
+mvn quarkus:dev
 ```
 
-Windows:
-
-```powershell
-.\mvnw.cmd quarkus:dev
-```
+A aplicação inicia em `http://localhost:8080`
 
 ## Testes e cobertura
 
-Linux/macOS:
-
 ```bash
-./mvnw clean verify
-```
-
-Windows:
-
-```powershell
-.\mvnw.cmd clean verify
+mvn clean verify
 ```
 
 - O build falha automaticamente se a cobertura ficar abaixo de 80%.
